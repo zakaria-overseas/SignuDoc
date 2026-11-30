@@ -1,7 +1,8 @@
 # SignuDoc for AWS ECS (Fargate). Build for x86:
 #   docker build --platform linux/amd64 -t signudoc .
-# Runtime needs DATABASE_URL, APP_URL and BETTER_AUTH_SECRET. The container
-# applies new migrations, then serves on $PORT (3000 by default).
+# Runtime needs APP_URL, BETTER_AUTH_SECRET, and either DATABASE_URL or the
+# PG* variables (see docker-start.sh). The container applies new migrations,
+# then serves on $PORT (3000 by default).
 
 FROM node:24-bookworm-slim AS build
 WORKDIR /app
@@ -21,4 +22,4 @@ COPY --from=build --chown=node:node /app /app
 RUN mkdir -p /app/.data/storage && chown -R node:node /app/.data
 USER node
 EXPOSE 3000
-CMD ["sh", "-c", "node db/migrate.mjs && exec npx next start -H 0.0.0.0 -p ${PORT}"]
+CMD ["sh", "/app/docker-start.sh"]
