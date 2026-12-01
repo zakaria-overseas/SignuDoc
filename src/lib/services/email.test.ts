@@ -271,6 +271,32 @@ test("the capture driver is allowed in development and local production builds, 
     false,
   );
 
+  // A deployed dev or staging site opts in explicitly; Vercel still refuses.
+  assert.equal(
+    isCaptureEmailDriverAllowed({
+      APP_URL: "https://sign.example.com",
+      EMAIL_CAPTURE_ALLOWED: "true",
+      NODE_ENV: "production",
+    }),
+    true,
+  );
+  assert.equal(
+    isCaptureEmailDriverAllowed({
+      APP_URL: "https://sign.example.com",
+      EMAIL_CAPTURE_ALLOWED: "1",
+      NODE_ENV: "production",
+    }),
+    false,
+  );
+  assert.equal(
+    isCaptureEmailDriverAllowed({
+      EMAIL_CAPTURE_ALLOWED: "true",
+      NODE_ENV: "production",
+      VERCEL: "1",
+    }),
+    false,
+  );
+
   const outboxDir = await mkdtemp(path.join(os.tmpdir(), "signudoc-capture-"));
   const resolveAddresses = async () => ({
     senderAddress: "Example <dev@signudoc.localhost>",

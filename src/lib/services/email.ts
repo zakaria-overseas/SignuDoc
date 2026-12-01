@@ -213,8 +213,9 @@ export const CAPTURE_IN_PRODUCTION_ERROR_MESSAGE =
 /**
  * Whether EMAIL_DRIVER=capture may be used in this deployment.
  * Allowed in development, and for a production build that is being run on
- * localhost (which is what the end-to-end test does). Never on Vercel or on
- * a deployed production site, because it drops every email.
+ * localhost (which is what the end-to-end test does). A deployed test site
+ * whose signers sign embedded, and so need no email, opts in with
+ * EMAIL_CAPTURE_ALLOWED=true. Never on Vercel, because it drops every email.
  */
 export function isCaptureEmailDriverAllowed(
   env: EnvSource = process.env,
@@ -224,6 +225,10 @@ export function isCaptureEmailDriverAllowed(
   }
 
   if (env.NODE_ENV !== "production") {
+    return true;
+  }
+
+  if (readEnv(env, "EMAIL_CAPTURE_ALLOWED")?.toLowerCase() === "true") {
     return true;
   }
 
