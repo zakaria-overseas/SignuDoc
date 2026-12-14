@@ -80,9 +80,10 @@ A document you send often can be kept as a template: open any envelope, sent or 
 Documents, signed PDFs, audit certificates, drawn signature images, and the small first-page pictures shown on the dashboard are stored in one of two places:
 
 - **Vercel Blob**, in a private store. This is used whenever a Blob store is connected to the project (Vercel sets `BLOB_READ_WRITE_TOKEN`, or `BLOB_STORE_ID` for a store that signs in with the project's OIDC token), and always on Vercel. Nothing in the store has a public URL; every download goes through the app, which checks who is asking first.
+- **Amazon S3**, in a private bucket. This is used whenever `S3_BUCKET` is set and no Blob store is connected, for installs on AWS such as ECS, where the container's disk is lost on every restart. Credentials come from the AWS SDK's default chain (the task role on ECS); `S3_PREFIX` puts every file in a folder of the bucket, and `S3_REGION` defaults to `AWS_REGION`. A write that must keep what is there uses S3's conditional write (`If-None-Match: *`). The role needs `s3:GetObject`, `s3:PutObject` and `s3:DeleteObject` on the objects and `s3:ListBucket` on the bucket, without which a missing file answers 403 instead of 404. Uploads go through the app.
 - **Local disk**, under `.data/storage` (change it with `STORAGE_LOCAL_DIR`). This is the default everywhere else, including local development.
 
-`STORAGE_DRIVER=blob` or `STORAGE_DRIVER=local` overrides the choice.
+`STORAGE_DRIVER=blob`, `STORAGE_DRIVER=s3` or `STORAGE_DRIVER=local` overrides the choice.
 
 On Vercel Blob, the upload page sends the PDF straight from the browser to the store with a short-lived signed URL, because a request to a Vercel Function cannot be larger than 4.5 MB. The upload lands in a pending folder, the app reads it back and validates it like any other upload, stores its own copy, and deletes the pending one. A pending upload that is never picked up is deleted by Blob after a day.
 
